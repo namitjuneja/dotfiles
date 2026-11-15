@@ -12,7 +12,7 @@ d = r["daily"]
 now_c = r["current"]["temperature_2m"]
 SNOW_CODES = {71, 73, 75, 77, 85, 86}
 # One rule everywhere: snow needs enough chance AND (a little snow OR a snow weather code).
-MIN_POP = 30        # % chance of precipitation
+MIN_POP = 15       # % chance of precipitation
 DAY_MIN_IN = 0.02   # forecast inches for a day
 HOUR_MIN_IN = 0.01  # forecast inches for one hour
 days = []
