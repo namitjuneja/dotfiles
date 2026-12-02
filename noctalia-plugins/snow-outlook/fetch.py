@@ -56,17 +56,20 @@ for i, day in enumerate(days):
     if on and day["rain"]:
         day.update({"rfrom": on[0], "rto": on[-1] + 1, "rpeak": v.index(max(v))})  # rain window; snow uses from/to/peak
 pop = [x or 0 for x in r["hourly"]["precipitation_probability"][:24]]
-SHOWERS = {80, 81, 82}
-# Words follow noctalia's own weather labels (Drizzle, Showers, Snow, Storm); glyph says rain vs snow.
-def snow_word(i):  # daily snowfall, inches
+# Words follow the day's WMO weather code (same source as Noctalia's own labels); glyph says rain vs snow.
+# Rainfall/snowfall amount is only a fallback when the code isn't a rain/snow code (e.g. a mixed day).
+RAIN_BY_CODE = {51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle",
+                61: "Showers", 80: "Showers", 63: "Rain", 81: "Rain", 66: "Rain",
+                65: "Heavy", 82: "Heavy", 67: "Heavy", 95: "Storm", 96: "Storm", 99: "Storm"}
+SNOW_BY_CODE = {77: "Flurries", 71: "Light", 85: "Light", 73: "Snow", 75: "Heavy", 86: "Heavy"}
+def snow_word(i, c):  # i = daily snowfall, inches
+    if c in SNOW_BY_CODE: return SNOW_BY_CODE[c]
     return "Flurries" if i < 0.3 else "Light" if i < 1.5 else "Snow" if i < 4 else "Heavy"
-def rain_word(i, c):  # daily rain, inches
-    if c in (95, 96, 99): return "Storm"
-    if i >= 0.5: return "Heavy"
-    if i < 0.1: return "Drizzle"
-    return "Showers" if i < 0.25 or c in SHOWERS else "Rain"
+def rain_word(i, c):  # i = daily rain, inches
+    if c in RAIN_BY_CODE: return RAIN_BY_CODE[c]
+    return "Drizzle" if i < 0.1 else "Showers" if i < 0.25 else "Rain" if i < 0.5 else "Heavy"
 for day in days:  # one label per day, shared by bar tooltip and columns (snow wins)
-    day["word"] = snow_word(day["inches"]) if day["snow"] else rain_word(day["rain_in"], day["code"]) if day["rain"] else ""
+    day["word"] = snow_word(day["inches"], day["code"]) if day["snow"] else rain_word(day["rain_in"], day["code"]) if day["rain"] else ""
 def hr(x): return round(int(x[11:13]) + int(x[14:16]) / 60, 2)
 sun = {"sunrise": hr(d["sunrise"][0]), "sunset": hr(d["sunset"][0])}
 h = r["hourly"]["temperature_2m"]

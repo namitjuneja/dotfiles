@@ -5,22 +5,22 @@ Noctalia plugin: 7-day snow + rain outlook (desktop widget, bar icon, panel). Da
 ## Rules (all in `fetch.py`)
 - Snow day: ≥15% chance and (≥0.02" or snow code). Rain day: same test with rain/drizzle/showers/thunder.
 - Independent flags: a day can be both. Snow has `from/to/peak`, rain `rfrom/rto/rpeak`.
-- Per-day word (`day.word`) from daily total; glyph/colour per type.
+- Per-day word (`day.word`) from the day's WMO weather code, like Noctalia. Amount is only a fallback (mixed days, non-precip code).
 
-| Rain | Word | Icon |
+| Rain codes | Word | Icon |
 |---|---|---|
-| <0.1" | Drizzle | `droplet` glyph (outline) |
-| 0.1–0.25" or showers code | Showers | `droplet-showers.png` (35%) |
-| 0.25–0.5" | Rain | `droplet-rain.png` (65%) |
-| ≥0.5" | Heavy | `droplet-heavy.png` (solid) |
-| thunder code | Storm | `cloud-storm` glyph |
+| 51–57 | Drizzle | `droplet` glyph (outline) |
+| 61, 80 | Showers | `droplet-showers.png` (35%) |
+| 63, 81, 66 | Rain | `droplet-rain.png` (65%) |
+| 65, 82, 67 | Heavy | `droplet-heavy.png` (solid) |
+| 95, 96, 99 | Storm | `cloud-storm` glyph |
 
-| Snow | Word | Icon |
+| Snow codes | Word | Icon |
 |---|---|---|
-| <0.3" | Flurries | `flake-flurries.png` (core lit) |
-| 0.3–1.5" | Light | `flake-light.png` |
-| 1.5–4" | Snow | `flake-snow.png` |
-| ≥4" | Heavy | `storm.png` |
+| 77 | Flurries | `flake-flurries.png` (core lit) |
+| 71, 85 | Light | `flake-light.png` |
+| 73 | Snow | `flake-snow.png` |
+| 75, 86 | Heavy | `storm.png` |
 
 Mixed day: columns show snow; hourly ribbon colours each hour (yellow snow, blue rain, snow wins an hour); title "Snow and rain today"; subtitle "Rain 9 am–1 pm, then snow 1–9 pm".
 

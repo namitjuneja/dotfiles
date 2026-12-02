@@ -73,7 +73,7 @@ local function columns(data, size, gap)
   local cols = {}
   for i, day in ipairs(data.days) do
     local snow, rain = day.snow, day.rain and not day.snow
-    local storm = snow and (day.inches or 0) >= STORM_IN
+    local storm = snow and (day.word == "Heavy" or (day.inches or 0) >= STORM_IN)
     local kids = {
       ui.label({ text = i == 1 and "Today" or WD[weekday(day.date)], fontSize = 12,
         color = i == 1 and "on_surface" or "on_surface_variant", fontWeight = i == 1 and "bold" or nil, opacity = i == 1 and 1 or 0.7 }),
