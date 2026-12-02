@@ -120,3 +120,9 @@ function x
         end
     end
 end
+
+# fuzzy open: pick any file below the current folder, open it with its default app (Esc cancels)
+function fo
+    set -l f (fd -t f | fzf --height 40% --reverse)
+    test -n "$f"; and setsid -f xdg-open $f >/dev/null 2>&1
+end

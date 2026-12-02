@@ -18,6 +18,7 @@ Defined in `config.fish` (and `functions/`). Reload: `source ~/.config/fish/conf
 | `..` / `...` | up 1 / 2 folders |
 | `mkcd dir` | make folder (+parents) and cd in |
 | `fcd` | fuzzy-pick a subfolder and cd (Esc cancels) |
+| `fo` | fuzzy-pick any file, open with its default app (`xdg-open`) |
 | `x file…` | extract by extension: tar.gz/bz2/xz/zst, tar, zip, jar, rar, 7z, gz, bz2, xz, zst |
 
 ## fzf keys
