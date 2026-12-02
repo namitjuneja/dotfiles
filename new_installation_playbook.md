@@ -173,3 +173,17 @@ For me. Follow in order. Claude's version: `new-installation.md`.
   pkill kdeconnectd; setsid -f kdeconnectd
   ```
 - Phone and PC must be on the same LAN.
+
+## 14. Node.js (last)
+- Install from the repo (current release; no version manager needed):
+  ```
+  sudo pacman -S --needed nodejs npm
+  node --version && npm --version
+  ```
+  - Want LTS instead: `pacman -Ss nodejs-lts`, install the `nodejs-lts-*` package.
+- Global installs without `sudo`: point npm at `~/.local` (its `bin` is already on `PATH` from step 2).
+  ```
+  npm config set prefix ~/.local
+  ```
+- Test: `npm i -g cowsay && cowsay hi`, then `npm rm -g cowsay`.
+- Need several Node versions per project? Use `mise` or `fnm` (`yay -S fnm-bin`) instead of the above.
