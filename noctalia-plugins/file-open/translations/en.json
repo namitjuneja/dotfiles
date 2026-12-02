@@ -1,0 +1,10 @@
+{
+  "settings.roots.label": "Search folders",
+  "settings.roots.description": "Folders searched for files. Use ~ for your home folder.",
+  "settings.include_home.label": "Include files in the home folder",
+  "settings.include_home.description": "Also match files directly in ~ (one level only, not its subfolders).",
+  "settings.include_hidden.label": "Include hidden files",
+  "settings.include_hidden.description": "Match dotfiles and hidden folders. Ignored files (.gitignore) are still skipped.",
+  "settings.min_chars.label": "Minimum characters",
+  "settings.min_chars.description": "Search starts after this many characters. Applies to /f and to plain launcher search."
+}

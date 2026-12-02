@@ -1,0 +1,49 @@
+id = "namitjuneja/file-open"
+name = "File Open"
+version = "1.1.1"
+plugin_api = 24
+author = "namitjuneja"
+license = "MIT"
+icon = "file-search"
+description = "Fuzzy-find any file and open it with its default app, from the launcher (/f or plain search)."
+tags = ["launcher", "files"]
+dependencies = ["fd"]
+
+[[launcher_provider]]
+id = "files"
+entry = "provider.luau"
+prefix = "f"
+glyph = "file"
+debounce_ms = 60
+include_in_global_search = true
+
+[[setting]]
+key = "roots"
+type = "string_list"
+label_key = "settings.roots.label"
+description_key = "settings.roots.description"
+default = ["~/codes", "~/Documents", "~/Downloads", "~/Pictures", "~/Videos", "~/Music", "~/Desktop", "~/Projects", "~/.config"]
+
+[[setting]]
+key = "include_home"
+type = "bool"
+label_key = "settings.include_home.label"
+description_key = "settings.include_home.description"
+default = true
+
+[[setting]]
+key = "include_hidden"
+type = "bool"
+label_key = "settings.include_hidden.label"
+description_key = "settings.include_hidden.description"
+default = false
+
+[[setting]]
+key = "min_chars"
+type = "int"
+label_key = "settings.min_chars.label"
+description_key = "settings.min_chars.description"
+default = 3
+min = 1
+max = 6
+

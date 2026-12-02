@@ -605,7 +605,11 @@ binds {
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
     // or do a four-finger swipe up on a touchpad.
-    Mod+O repeat=false { toggle-overview; }
+    // Moved from Mod+O (now fuzzy file open).
+    Mod+Shift+O repeat=false { toggle-overview; }
+
+    // Fuzzy open any file: noctalia launcher, file-open plugin (/f).
+    Mod+O hotkey-overlay-title="Open a file" { spawn "noctalia" "msg" "panel-toggle" "launcher" "/f "; }
 
     Mod+Q repeat=false { close-window; }
     Mod+BackSpace repeat=false { close-window; }

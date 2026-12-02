@@ -313,7 +313,8 @@ enabled = [
     "ezequiel/mango_layouts",
     "namitjuneja/niri-taskbar",
     "namitjuneja/niri-workspaces",
-    "namitjuneja/snow-outlook"
+    "namitjuneja/snow-outlook",
+    "namitjuneja/file-open"
 ]
 
     [[plugins.source]]
@@ -338,7 +339,7 @@ screen_time_enabled = true
 
     [shell.launcher]
     categories = false
-    compact = true
+    compact = false
 
     [shell.panel]
     session_placement = "floating"
