@@ -13,10 +13,11 @@ local function refresh()
     busy = false
     if r.exitCode == 0 then
       local ok, decoded = pcall(noctalia.json.decode, r.stdout)
-      if ok and type(decoded) == "table" and decoded.days and #decoded.days > 0 then
+      if ok and type(decoded) == "table" and (decoded.error or (decoded.days and #decoded.days > 0)) then
         noctalia.state.set("snow.data", decoded)
       end
     else
+      noctalia.state.set("snow.data", { error = "Something went wrong fetching the weather." })
       noctalia.log("snow-outlook fetch failed: " .. tostring(r.stderr))
     end
   end)

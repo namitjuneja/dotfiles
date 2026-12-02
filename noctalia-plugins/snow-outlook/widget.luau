@@ -4,6 +4,12 @@
 
 local SNOW = "#FFEF00" -- accent for everything snow (matches assets/storm.png)
 local Subtitle = require("./subtitle.luau")
+local ErrorView = require("./errorview.luau")
+local RAIN = "#5BC0EB" -- accent for rain days
+-- pre-rendered droplets (assets/): water level rises with intensity; Drizzle = outline glyph, Storm = cloud-storm glyph
+-- snow flake fills radially from the centre; Heavy snow = storm.png
+local SNOW_IMG = { Flurries = "flake-flurries", Light = "flake-light", Snow = "flake-snow" }
+local RAIN_IMG = { Showers = "droplet-showers", Rain = "droplet-rain", Heavy = "droplet-heavy" }
 
 local WD = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
 
@@ -17,6 +23,7 @@ local function weekday(date)
 end
 
 local FULL_IN = 0.5 -- in/hr that counts as heavy snow; one scale for every hour
+local FULL_RAIN = 0.2 -- in/hr that counts as heavy rain
 local GAP = 4
 
 local function hourLabels(w)
@@ -29,18 +36,22 @@ local function hourLabels(w)
   return ui.row({ gap = 0, align = "start" }, labels)
 end
 
--- Snow ribbon: one rounded track, snow hours filled, opacity = intensity.
--- Past hours are dimmed; a dull dot above the track marks the current hour.
+-- Hourly ribbon: one rounded track. Snow hours yellow, rain hours blue (snow wins an hour),
+-- opacity = intensity. Past hours are dimmed; a dull dot above the track marks the current hour.
 local function ribbon(data, total)
   local w = (total - 23 * GAP) / 24
-  local hourly, now = data.snow_hourly or {}, data.now_hour or 0
+  local snowH, rainH, now = data.snow_hourly or {}, data.rain_hourly or {}, data.now_hour or 0
   local cells, dots = {}, {}
   for h = 0, 23 do
-    local v = hourly[h + 1] or 0
-    local snow = v >= 0.01
-    local a = snow and (0.3 + 0.7 * math.min(1, v / FULL_IN)) or 1
+    local s, r = snowH[h + 1] or 0, rainH[h + 1] or 0
+    local fill, a = "on_surface/0.08", 1
+    if s >= 0.01 then
+      fill, a = SNOW, 0.3 + 0.7 * math.min(1, s / FULL_IN)
+    elseif r > 0 then
+      fill, a = RAIN, 0.3 + 0.7 * math.min(1, r / FULL_RAIN)
+    end
     cells[#cells + 1] = ui.box({ width = w, height = 8, radius = 4,
-      fill = snow and SNOW or "on_surface/0.08", opacity = (snow and h < now) and a * 0.5 or a })
+      fill = fill, opacity = (a < 1 or fill ~= "on_surface/0.08") and h < now and a * 0.5 or a })
     dots[#dots + 1] = ui.column({ width = w, height = 4, align = "center" }, {
       ui.box({ width = 4, height = 4, radius = 2, fill = h == now and "on_surface/0.5" or "#00000000" }),
     })
@@ -61,20 +72,24 @@ local STORM_IN = 4 -- forecast inches that count as a snowstorm
 local function columns(data, size, gap)
   local cols = {}
   for i, day in ipairs(data.days) do
-    local snow = day.snow
+    local snow, rain = day.snow, day.rain and not day.snow
     local storm = snow and (day.inches or 0) >= STORM_IN
     local kids = {
       ui.label({ text = i == 1 and "Today" or WD[weekday(day.date)], fontSize = 12,
         color = i == 1 and "on_surface" or "on_surface_variant", fontWeight = i == 1 and "bold" or nil, opacity = i == 1 and 1 or 0.7 }),
       ui.box({ width = 1, height = math.max(1, 6 - gap), fill = "#00000000" }),
       (storm and ui.image({ path = noctalia.pluginDir() .. "/assets/storm.png", width = size, height = size * 0.888, fit = "contain" })
-        or ui.glyph({ name = "snowflake", size = size, color = snow and SNOW or "on_surface_variant",
-          opacity = snow and 1 or 0.15 })),
+        or ((snow and SNOW_IMG[day.word] or rain and RAIN_IMG[day.word]) and ui.image({
+          path = noctalia.pluginDir() .. "/assets/" .. (snow and SNOW_IMG[day.word] or RAIN_IMG[day.word]) .. ".png",
+          width = size, height = size, fit = "contain" }))
+        or ui.glyph({ name = rain and (day.word == "Storm" and "cloud-storm" or "droplet") or "snowflake", size = size,
+          color = snow and SNOW or rain and RAIN or "on_surface_variant",
+          opacity = (snow or rain) and 1 or 0.15 })),
       ui.box({ width = 1, height = math.max(1, 7 - gap), fill = "#00000000" }), -- flake centred between label and amount
     }
-    kids[#kids + 1] = ui.label({ text = snow and (day.inches > 0 and (tostring(day.inches) .. '"') or "snow") or " ",
-      fontSize = 12, color = SNOW })
-    kids[#kids + 1] = ui.label({ text = snow and (tostring(math.floor(day.pct or 0)) .. "%") or " ",
+    kids[#kids + 1] = ui.label({ text = (snow or rain) and (day.word or "") or " ",
+      fontSize = 11, color = rain and RAIN or SNOW })
+    kids[#kids + 1] = ui.label({ text = (snow or rain) and (tostring(math.floor(day.pct or 0)) .. "%") or " ",
       fontSize = 11, color = "on_surface_variant", opacity = 0.7 })
     kids[#kids + 1] = ui.box({ width = 1, height = math.max(1, 7 - gap), fill = "#00000000" }) -- separates snow info from temps
     kids[#kids + 1] = ui.column({ gap = 1, align = "center" }, {
@@ -118,6 +133,10 @@ end
 local data = noctalia.state.get("snow.data")
 
 local function render()
+  if data and data.error then
+    desktopWidget.render(ErrorView.make(data.error))
+    return
+  end
   if data == nil or data.days == nil then
     desktopWidget.render(ui.label({ text = "…", fontSize = 14, color = "on_surface_variant" }))
     return
@@ -125,7 +144,7 @@ local function render()
   desktopWidget.render(ui.column({ gap = 16, align = "start", paddingTop = 18, paddingBottom = 28, paddingH = 20 }, {
     ui.row({ width = 618, align = "end" }, {
       ui.column({ gap = 4, align = "start", flexGrow = 1 }, {
-        ui.label({ text = data.days[1].snow and "Snow today" or "No snow today",
+        ui.label({ text = Subtitle.title(data.days[1]),
           fontSize = 26, fontWeight = "bold", color = "on_surface" }),
         ui.label({ text = Subtitle.make(data.days, data.now_hour or 0), fontSize = 12, color = "on_surface_variant", opacity = 0.85 }),
       }),
