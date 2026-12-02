@@ -56,39 +56,6 @@ for i, day in enumerate(days):
     if on and day["rain"]:
         day.update({"rfrom": on[0], "rto": on[-1] + 1, "rpeak": v.index(max(v))})  # rain window; snow uses from/to/peak
 pop = [x or 0 for x in r["hourly"]["precipitation_probability"][:24]]
-FAKE = os.path.expanduser("~/.cache/noctalia/snow-fake")  # touch to enable demo data, rm to disable
-fake_now = None
-if os.path.exists(FAKE):
-    prof = [0, .02, .05, .12, .2, .14, .06, .02]  # 1pm-8pm
-    sf = [0.0] * 24
-    for k, x in enumerate(prof): sf[13 + k] = x
-    for i, (inch, f, t, pk) in {0: (0.6, 13, 21, 17), 1: (1.4, 9, 18, 13), 3: (5.2, 18, 24, 21)}.items():
-        days[i].update({"snow": True, "inches": inch, "pct": 85, "from": f, "to": t, "peak": pk})
-    days[2].update({"snow": False, "inches": 0, "from": None, "to": None, "peak": None})
-    pop = [10] * 24
-    for k, x in enumerate([30, 45, 60, 75, 90, 80, 55, 30]): pop[13 + k] = x
-    fake_now = 16
-    if open(FAKE).read().strip() == "rain":  # echo rain > snow-fake: rain today, snow later
-        rf = [0.0] * 24
-        for k, x in enumerate([0, .01, .03, .08, .12, .07, .03, .01]): rf[13 + k] = x
-        for i in (0, 1, 2):
-            days[i].update({"snow": False, "rain": True, "rain_in": (0.4, 0.2, 0.1)[i], "pct": (80, 60, 40)[i], "inches": 0})
-        days[1].update({"rfrom": 9, "rto": 15, "rpeak": 11}); days[2].update({"rfrom": None})
-        for i in (0, 1, 2): days[i].update({"from": None, "to": None, "peak": None})
-        days[0].update({"rfrom": 13, "rto": 21, "rpeak": 17})
-        sf = [0.0] * 24
-    LEVELS = {  # echo levels > snow-fake (or levels2): one column per intensity word
-        "levels": [("s", 0.1), ("s", 0.8), ("s", 2.5), ("s", 6), ("r", 0.05, 53), ("r", 0.15, 61), ("r", 0.3, 63)],
-        "levels2": [("r", 0.05, 53), ("r", 0.15, 80), ("r", 0.3, 63), ("r", 0.7, 65), ("r", 0.6, 95), ("s", 0.8), ("s", 2.5)],
-    }.get(open(FAKE).read().strip())
-    if LEVELS:
-        for day, (kind, amt, *code) in zip(days, LEVELS):
-            day.update({"snow": kind == "s", "rain": kind == "r", "inches": amt if kind == "s" else 0, "rain_in": amt if kind == "r" else 0,
-                        "code": code[0] if code else 71, "pct": 80, "from": None, "to": None, "peak": None, "rfrom": None, "rto": None, "rpeak": None})
-    if open(FAKE).read().strip() == "mixed":  # echo mixed > snow-fake: rain then snow, same day
-        rf = [0.0] * 24
-        for k, x in enumerate([.02, .06, .1, .04]): rf[9 + k] = x
-        days[0].update({"snow": True, "rain": True, "rain_in": 0.3, "inches": 1.2, "pct": 85, "from": 13, "to": 21, "peak": 17, "rfrom": 9, "rto": 13, "rpeak": 11})
 SHOWERS = {80, 81, 82}
 # Words follow noctalia's own weather labels (Drizzle, Showers, Snow, Storm); glyph says rain vs snow.
 def snow_word(i):  # daily snowfall, inches
@@ -104,6 +71,6 @@ def hr(x): return round(int(x[11:13]) + int(x[14:16]) / 60, 2)
 sun = {"sunrise": hr(d["sunrise"][0]), "sunset": hr(d["sunset"][0])}
 h = r["hourly"]["temperature_2m"]
 periods = [{"name": n, "c": round(h[i]), "f": round(h[i] * 9 / 5 + 32)} for n, i in (("Morning", 8), ("Afternoon", 14), ("Evening", 21))]
-out = ({"pop_hourly": pop, "rain_hourly": [round(x, 3) for x in (rf if len(rf) == 24 else rf[:24])], "snow_hourly": [round(x or 0, 2) for x in sf[:24]], "now_hour": fake_now if fake_now is not None else int(r["current"]["time"][11:13]), "periods": periods, "hourly": [round(x, 1) for x in h[:24]], "place": loc.get("name", ""), "now_c": round(now_c), "now_f": round(now_c * 9 / 5 + 32), "feels_c": round(r["current"]["apparent_temperature"]), "wind": round(r["current"]["wind_speed_10m"]), "days": days, **sun})
+out = ({"pop_hourly": pop, "rain_hourly": [round(x, 3) for x in (rf if len(rf) == 24 else rf[:24])], "snow_hourly": [round(x or 0, 2) for x in sf[:24]], "now_hour": int(r["current"]["time"][11:13]), "periods": periods, "hourly": [round(x, 1) for x in h[:24]], "place": loc.get("name", ""), "now_c": round(now_c), "now_f": round(now_c * 9 / 5 + 32), "feels_c": round(r["current"]["apparent_temperature"]), "wind": round(r["current"]["wind_speed_10m"]), "days": days, **sun})
 open(CACHE, "w").write(json.dumps(out))
 json.dump(out, sys.stdout)

@@ -30,6 +30,3 @@ Colours: snow `#FFEF00`, rain `#5BC0EB`. Words follow Noctalia's weather labels.
 - `fetch.py` data + rules · `service.luau` refresh (30 min) · `subtitle.luau` title + subtitle templates
 - `widget.luau` / `panel.luau` / `bar.luau` UI · `errorview.luau` error state
 - `assets/` pre-rendered icons · `tools/` regenerate them (`python3 tools/gen_droplets.py assets`, same for flakes; needs Pillow)
-
-## Demo data
-`echo <mode> > ~/.cache/noctalia/snow-fake`, restart noctalia. Modes: _(empty)_ snow, `rain`, `mixed`, `levels`, `levels2`. Remove the file to go back to real data.
