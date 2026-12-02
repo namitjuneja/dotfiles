@@ -348,6 +348,7 @@ screen_time_enabled = true
 
     [shell.screenshot]
     remember_last_region = true
+    confirm_region = true
 
     [shell.window_switcher]
     current_workspace_only = true
