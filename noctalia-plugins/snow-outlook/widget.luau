@@ -25,6 +25,7 @@ end
 local FULL_IN = 0.5 -- in/hr that counts as heavy snow; one scale for every hour
 local FULL_RAIN = 0.2 -- in/hr that counts as heavy rain
 local GAP = 4
+local EMPTY = "on_surface/0.16" -- track colour for hours with no snow or rain
 
 local function hourLabels(w)
   local labels = {}
@@ -44,14 +45,14 @@ local function ribbon(data, total)
   local cells, dots = {}, {}
   for h = 0, 23 do
     local s, r = snowH[h + 1] or 0, rainH[h + 1] or 0
-    local fill, a = "on_surface/0.08", 1
+    local fill, a = EMPTY, 1
     if s >= 0.01 then
       fill, a = SNOW, 0.3 + 0.7 * math.min(1, s / FULL_IN)
     elseif r > 0 then
       fill, a = RAIN, 0.3 + 0.7 * math.min(1, r / FULL_RAIN)
     end
     cells[#cells + 1] = ui.box({ width = w, height = 8, radius = 4,
-      fill = fill, opacity = (a < 1 or fill ~= "on_surface/0.08") and h < now and a * 0.5 or a })
+      fill = fill, opacity = (a < 1 or fill ~= EMPTY) and h < now and a * 0.5 or a })
     dots[#dots + 1] = ui.column({ width = w, height = 4, align = "center" }, {
       ui.box({ width = 4, height = 4, radius = 2, fill = h == now and "on_surface/0.5" or "#00000000" }),
     })
